@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -170,5 +171,27 @@ public class DishServiceImpl implements DishService {
             dishFlavorMapper.insertBatch(flavors);
         }
     }
-
+    /**
+     * 根据分类 ID 查询当前可售（启用状态）的菜品列表。
+     *
+     * <p>该方法会构造一个查询条件对象，仅包含以下筛选条件：
+     * <ul>
+     *   <li>{@code categoryId}：目标分类 ID</li>
+     *   <li>{@code status = StatusConstant.ENABLE}：仅查询起售中的菜品</li>
+     * </ul>
+     *
+     * <p>最终通过 {@code dishMapper.list(dish)} 执行数据库查询并返回结果。
+     *
+     * @param categoryId 菜品分类 ID
+     * @return 符合条件的菜品列表；若无匹配数据，返回空列表（由 Mapper 实现决定）
+     */
+    @Override
+    public List<Dish> list(Long categoryId) {
+        Dish dish = Dish.builder()
+                .categoryId(categoryId)
+                .status(StatusConstant.ENABLE)
+                .build();
+        return dishMapper.list(dish);
+    }
 }
+
