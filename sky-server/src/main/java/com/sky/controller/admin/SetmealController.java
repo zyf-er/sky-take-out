@@ -1,16 +1,15 @@
 package com.sky.controller.admin;
 
 import com.sky.dto.SetmealDTO;
+import com.sky.dto.SetmealPageQueryDTO;
+import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.SetmealService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 套餐管理
@@ -35,4 +34,24 @@ public class SetmealController {
         setmealService.saveWithDish(setmealDTO);
         return Result.success();
     }
+
+    /**
+     * 套餐分页查询（管理端）
+     * <p>
+     * 根据前端传入的页码、每页条数、套餐名称、分类等条件，
+     * 调用 Service 层完成动态分页查询，并将总记录数与当前页数据
+     * 一起封装到统一响应体返回，用于后台套餐列表页面渲染。
+     *
+     * @param setmealPageQueryDTO 分页查询参数（页码、每页条数、名称、分类 ID、状态等）
+     * @return 包含 total（总记录数）与 records（当前页数据）的分页结果
+     */
+    @GetMapping("/page")
+    @ApiOperation("分页查询")
+    public Result<PageResult> page(SetmealPageQueryDTO setmealPageQueryDTO) {
+        // 透传查询参数给 Service 层，Service 内部通过 PageHelper 自动完成分页
+        PageResult pageResult = setmealService.pageQuery(setmealPageQueryDTO);
+        // 统一成功响应包装
+        return Result.success(pageResult);
+    }
+
 }
