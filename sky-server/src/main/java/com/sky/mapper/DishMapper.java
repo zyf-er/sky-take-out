@@ -56,4 +56,9 @@ public interface DishMapper {
     void update(Dish dish);
 
     List<Dish> list(Dish dish);
+
+    /** 查询套餐内每道菜的当前售卖状态，保留关联菜品缺失的记录。 */
+    @Select("select d.status from setmeal_dish sd " +
+            "left join dish d on d.id = sd.dish_id where sd.setmeal_id = #{setmealId}")
+    List<Integer> getStatusesBySetmealId(Long setmealId);
 }

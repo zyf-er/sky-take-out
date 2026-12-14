@@ -8,7 +8,9 @@ import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
+import com.sky.exception.BaseException;
 import com.sky.exception.DeletionNotAllowedException;
+import com.sky.exception.SetmealEnableFailedException;
 import com.sky.mapper.DishMapper;
 import com.sky.mapper.SetmealDishMapper;
 import com.sky.mapper.SetmealMapper;
@@ -59,6 +61,35 @@ public class SetmealServiceImpl implements SetmealService {
 
         //保存套餐和菜品的关联关系
         setmealDishMapper.insertBatch(setmealDishes);
+    }
+
+    @Override
+    @Transactional
+    public void startOrStop(Integer status, Long id) {
+        if (!StatusConstant.ENABLE.equals(status) && !StatusConstant.DISABLE.equals(status)) {
+            throw new BaseException("套餐售卖状态只能为0或1");
+        }
+        if (setmealMapper.getById(id) == null) {
+            throw new BaseException("套餐不存在");
+        }
+
+        // 只有起售时才需要检查菜品，停售不受菜品状态限制。
+        if (StatusConstant.ENABLE.equals(status)) {
+            List<Integer> statuses = dishMapper.getStatusesBySetmealId(id);
+            if (statuses.isEmpty()) {
+                throw new SetmealEnableFailedException("套餐内没有菜品，无法启售");
+            }
+            for (Integer dishStatus : statuses) {
+                if (!StatusConstant.ENABLE.equals(dishStatus)) {
+                    throw new SetmealEnableFailedException(MessageConstant.SETMEAL_ENABLE_FAILED);
+                }
+            }
+        }
+
+        Setmeal setmeal = new Setmeal();
+        setmeal.setId(id);
+        setmeal.setStatus(status);
+        setmealMapper.update(setmeal);
     }
 
     /**
